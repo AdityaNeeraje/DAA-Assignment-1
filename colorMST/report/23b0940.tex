@@ -1,0 +1,176 @@
+\documentclass{article}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{listings}
+\usepackage{float}
+\usepackage{graphicx}
+\usepackage[includefoot,bottom=12pt]{geometry}
+\usepackage{hyperref}
+\usepackage{subcaption}
+\usepackage{fancyhdr}
+\usepackage{bbm}
+\usepackage{tikz}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codeblue}{rgb}{0.25,0.5,0.75}
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codered}{rgb}{0.75,0.25,0.25}
+
+\lstdefinestyle{mystyle}{
+    backgroundcolor=\color{white},   
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{codeblue},
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codered},
+    basicstyle=\ttfamily\footnotesize,
+    breakatwhitespace=false,         
+    breaklines=true,                 
+    captionpos=b,                    
+    keepspaces=true,                 
+    numbers=left,                    
+    numbersep=5pt,                  
+    showspaces=false,                
+    showstringspaces=false,
+    showtabs=false,                  
+    tabsize=4
+}
+
+\lstset{style=mystyle}
+
+
+\geometry{left=1.25in}
+
+\pagestyle{fancy}
+% \fancyhead{}
+% \fancyfoot{}
+
+\makeatletter
+\newcommand*{\centernot}{%
+  \mathpalette\@centernot
+}
+\def\@centernot#1#2{%
+  \mathrel{%
+    \rlap{%
+      \settowidth\dimen@{$\m@th#1{#2}$}%
+      \kern.5\dimen@
+      \settowidth\dimen@{$\m@th#1=$}%
+      \kern-.5\dimen@
+      $\m@th#1\not$%
+    }%
+    {#2}%
+  }%
+}
+\makeatother
+
+\newcommand{\independent}{\perp\mkern-9.5mu\perp}
+\newcommand{\notindependent}{\centernot{\independent}}
+
+\fancyhead[R]{23B0940}
+\fancyhead[L]{\leftmark}
+
+\renewcommand{\sectionmark}[1]{\markboth{#1}{}}
+
+\title{DAA Programming Assignment-1}
+
+\author{Aditya Neeraje}
+
+\date{\today}
+
+\begin{document}
+
+\maketitle
+\tableofcontents
+
+\pagenumbering{gobble}
+
+\newpage
+
+\pagenumbering{arabic}
+\section{Algorithm}
+\begin{algorithm}
+    \caption{Minimum number of Red Edges in a Spanning Tree with weight $\le$ k}\label{alg:cap}
+    \textbf{Given: } A connected graph $G = (V, E)$ with edge weights $w(e) \in \mathbb{N}$ for $e \in E$ and a threshold $k \in \mathbb{N}$.\\ 
+    red\_edges $\leftarrow$ {weight, index} for all red edges in E.    \\
+    sort(red\_edges) in non-decreasing order of weight.\\
+    mst $\leftarrow$ dynamicMST(G)\\
+    q $\leftarrow$ red\_edges.size()\\
+    ans[0] $\leftarrow$ mst.weight\\
+    for (ull i = 0; i < q; i++)\{\\
+     ans[i+1] $\leftarrow$ mst.update(red\_edges[i].index, $\infty$).weight\\
+    \}\\
+    costs $\leftarrow$ {ans[i]-ans[i-1] for i in range(1, q+1)}\\
+    sort(costs) in non-decreasing order.\\
+    int sum = ans[0]\\
+    if (sum $>$ k)\{\\
+        return -1\\
+    \}\\
+    answer $\leftarrow$ -1\\
+    for (int i = 0; i < q; i++)\{\\
+        sum += costs[i]\\
+        if (sum $>$ k) break\\
+        answer = i+1\\
+    \}\\
+    return q-answer\\
+\end{algorithm}
+\section{Claim 1}
+\textbf{Claim 1: }In a graph with unique edge weights, the \lq\lq opportunity cost\rq\rq\ of deleting one non-bridge red edge, given that all its higher red edges are already deleted unless they are bridge edges, is a constant for a particular graph.\\
+\textbf{Proof: }This opportunity cost is simply the difference between the weight of the MST before and after the deletion, and the MST weight is only dependent on the graph.\\
+In fact, the unique multiset of edge weights is unique after each such operation.\\
+\textbf{Claim: }Given an update to a single edge in a graph, there exists an MST which differs from the original MST in only the addition and deletion of at most one edge. This shows that the multisets differ in at most one replacement and deletion.\\
+\textbf{Proof: }If the multiset of edge weights in the new MST is the same as the multiset of edge weights in the old MST (with the weight of the modified edge updated if it was in the old MST), then the old MST itself suffices as the new MST. Else, consider a run of Kruskal's algorithm. The only edges for which the query of whether its neighbours are in the same connected components are those which join the two connected components in the original MST joined by the modified edge. The least weight edge out of these will be chosen. If it is the same as the modified edge, the MST does not change, else there is a single replacement.\\
+% \textbf{Claim 2: }It is optimal to give priority to higher weight red edges, allowing them to choose their preferred blue edge even at the cost 
+% \textbf{Claim: }In the above algorithm, it cannot be that two red edges \lq\lq conflict\rq\rq\ on a blue edge. That is, it cannot be that one red edge tries to get replaced by a blue edge that is already added by another red edge.\\
+% % As we noted in the previous claim, a dynamic MST algorithm (not necessarily the one we are using) can be viewed as mapping every red edge to a higher weight blue edge. If two red edges conflict for the same blue 
+% \textbf{Proof: }Note that for such a conflict, both red edges must have initially been present in the MST, right before the red edge of higher weight was deleted (since we never introduce red edges in our algorithm, only remove them). This means from 
+\textbf{Claim: }No blue edges are lost when going from the overall MST to the minimum spanning tree with at most k edges.\\
+\textbf{Proof: }Consider the minimum spanning tree with at most k edges. For all red edges in the graph not in this spanning tree, modify its weight to some humongous value. Then, at most one addition and one deletion takes place, and this deletion, if any, is the deletion of the near-infinite red edge. Thus, no blue edges are deleted.\\
+\textbf{Claim: }In a sequence of consecutive swaps, let the edges swapped out be $E_1$ and $E_2$, and let them be replaced by $F_1$ and $F_2$ (obviously two swaps where $F_1$ is $E_2$ is equivalent to a single swap). Then $E_2$ can be swapped before $E_1$ whilst resulting in the exact same set of edges after the two swaps.\\
+\textbf{Proof: }Before either swap, both edges $E_i$ can be associated with classes $C_i$, where class $C_i$ represents the set of edges connecting the same two connected components separated by $E_i$. Let the removal of $E_1$, $E_2$ result in 3 components A, B, C, with $E_1$ connecting A and B. If $F_1$ connects A and B and $F_2$ connects B and C, it is very easy to see that the order of $E_1$ and $E_2$ can be reversed.\\
+If $F_1$ connects A and B and $F_2$ connects A and C, removing $E_2$ and adding $F_2$ before removing $E_1$ and adding $F_1$ results in the same set of edges, while not disconnecting the graph anytime in between.\\
+If $F_1$ connects A and C and $F_2$ connects B and C, similarly, $E_2$ can be swapped before $E_1$.\\
+Now, we come to the only non-trivial case.\\
+Now, if $F_1$ connects A and C and $F_2$ connects A and B, then we swap $E_2$ with $F_1$ and $E_1$ with $F_2$.\\
+\textbf{Claim: }No new red edges need ever be added in our algorithm.\\
+\textbf{Proof: }Note that this subtly follows from the previous claim.. Given a sequence of swaps $S_1, S_2\cdots S_n$ which take us from our original tree to our final tree, we can pick that swap which has the highest value of $E_i$ and keep moving it backwards for as long as $F_{i-1}\ne E_i$. In the latter case, swap $S_i$ can be merged with swap $S_{i-1}$ and we continue.\\
+This keeps reducing the number of swaps or reduces the number of inversions in the $E_i$ sequence, so it terminates when the number of inversions hits 0.\\
+At this point, we have a sequence of swaps where the starting edges are in decreasing order of their weights.\\
+Now, given that the original graph was an MST, any edge with which we can replace edge $E_1$ while still ensuring it is a spanning tree has to have weight $\ge E_1$, and hence can never start a future swap (thus also implying that it is not red, but blue, since if it were red, we'd have to swap it out later). Thus, if we set $E_1$ to $\infty$, we get a new blue edge added.\\
+Repeating the argument that if a $F_i$ is a red edge, it is of higher weight than the current edge, and can't be swapped out later, we get that we never have to add a red edge to go between the normal MST to our required MST with no red edges.\\
+\textbf{Claim: }The MST with less than or equal to k red edges and having the least weight is a subgraph of the union of a random MST, and the MST with no red edges you get by relaxing the random MST's red edges to weight $\infty$ in decreasing order of their weights.\\
+\textbf{Proof: }Quite trivially follows from the previous claim. We know there exists a series of red edge $->$ blue edge swaps where every blue edge is of higher weight (equality can be handled by adding some small epsilons) than the corresponding red edge.\\
+Our proof of the previous claim applies in this case, and no blue edge is swapped out or red edge swapped in.\\
+\textbf{Claim: }Notice that now, we have two sets of weights: $A_1, A_2 \cdots A_n$ being the red weights in the original MST and $B_1, B_2 \cdots B_n$ being the blue weights that end up replacing these red weights. If we want to only swap out a subset of these red edges for blue edges to get the MST with at most k red edges, notice that the swapped in blue edges will be a subset of the $B_i$'s, since we can treat swapping out a few red edges as partially completing the task of swapping out all red edges. Now, in our algorithm, we always have that $B_i \ge A_i$. This is because our sequence of \lq\lq swaps\rq\rq\ can also be viewed as a sequence of relaxations to $\infty$ of edges in the MST, starting with all red edges not in the original MST, and then relaxing all existing edges. Each relaxation, by our second claim, can be completed with the addition of at most one edge, so if the next relaxation results in a weight reduction, we could have merged that relaxation with the one before it and obtained a lower weight on the previous step itself.\\
+\textbf{Claim: }If we move the k edges with the least costs ($B_i - A_i$) to be the first k edges to be relaxed while not changing the order between them, their $B_i's$ will not change (this is at the stage where all the red edges have been relaxed in reverse order of weights, each time being replaced by a higher weight blue edge).\\
+\textbf{Proof: }Every leftward swap swaps a lower weight edge to the left of a higher weight red edge. The only case where an $A_i-B_i$ pair is broken is when $E_i$ connects A-B, $F_i$ connects A-C, $E_{i+1}$ connects B-C, and $F_{i+1}$ connects A-B. So if $E_{i+1} \le E_{i}$ and its cost is lower, $F_{i+1}$ is a potential edge $E_{i}$ could have swapped with but chose not to.\\
+Also, notice that if we start with a $A_i$ of higher cost and try to swap it to the left of an $A_i$ of lower cost, the sum of costs remains the same, but the sum of the k least costs does not improve.\\
+\textbf{Claim: }The MST with less than or equal to k red edges and having the least weight is a subgraph of the union of a random MST, and any MST of the blue edges.\\
+\textbf{Proof: }
+If to every red edge we add a $\lambda$ such that this $\lambda$ is the opportunity cost of the red edge, and we add $\infty$ if the red edge is not present, then both the original MST we had, and MST with only blue edges are MSTs of the overall graph (note that the new cost of the original MST is the same cost as every only-blue MST).\\
+% TODO: Prove this
+It is proven in Kleinberg Tardos that we can go between two MSTs with a sequence of swaps of equal weight edges, where one of the edges being swapped out is in the target and the other is in the source MST.\\
+% One easy algorithmic way of computing a MST with no red edges you can get by relaxing the random MST's red edges to weight $\infty$ in decreasing order of their weights is to go over the edges in the same order for both MSTs, and then ignore all red edges.\\
+% \textbf{Proof: }Note that the latter is equivalent to constructing the MST with red edges, but whenever we add a blue edge, we look back to find the highest weight red edge it can replace, and greedily replace this red edge (basically, red edges are irrelevant).\\
+% The formulation above allows us to define this as a sequence of swaps of Red edge -> Blue edge.\\
+% \textbf{Claim: }The minimum-weight MST with k red edges can be obtained from the overall MST by sequentially replacing one red with one blue and nothing else.\\
+% \textbf{Proof: }For every edge in the original MST, its replacement can be viewed as another edge connecting the same two subsets of vertices separated by the edge.\\
+% This automatically creates classes, and each original red edge is part of exactly one class, since two edges in the MST cannot separate the same set of vertices. Since every red edge in the original MST is the lowest weight edge in its class, it makes no sense to swap it with a higher weight red edge (even in later swaps, that red edge can only swap with another edge in the class, so we could have swapped with that class in the first place).\\
+% Now, in the case of two adjacent swaps, we show that ordering the swaps such that the edge with higher weight is swapped first does not reduce our choices, and in some cases is more optimal than the other alternative.\\
+% If there is no influence on the choice of the second edge by the actions of the first edge, then vice versa also holds. We can swap the higher weight edge to get its choice first, then the lower weight edge.\\
+% If there is a conflict, then we can divide edges into three categories: first involves those which are conflicting and could have been chosen by one but not the other, second are those which could have been chosen by the first edge but not by the latter edge initially, but later can be chosen by the latter edge, and third are those that can be chosen by the latter edge but not the former edge. The case of no conflict is in fact an example of when the former edge chooses an edge in category 2 or the latter edge chooses an edge in category 3 regardless of the choice of the former edge. The case of conflict is when it chooses an edge in category 1. Then, if the latter edge chooses an edge in Category 3 or Category 1, if we had moven the latter edge first, this edge in Category 3 or Category 1 would have been a valid choice for the former edge if the latter edge were given a choice first and chose the same edge in Category 1. Thus, moving the higher weight edge first does not cause a loss of choices (the exact same optimal graph can be obtained again), and the cost can be reduced (cost is the sum of x least class costs).\\
+% Now, by repeated swapping and compressing of a sequence of moves which are all part of the same class into only one move, we can move the class starting at the lowest weight red edge all the way to be the last choice evaluated.\\  
+% Essentially, we do not return to the same class after a while, so we are done in proving that each red edge is replaced by a blue edge sequentially.
+\section{Preprocessing}
+In the first part, we sort the edges, and seek to eliminate edges which we know will not be present in our solution. To do this, we take the union of two sets of edges - those which are present in the MST with the least number of red edges, and those which are present in a least weight spanning tree consisting of no edges.\\
+To prove that the least weight spanning tree with at most k red edges is in fact a sub-graph of the graph, firstly we assume correctness of my algorithm on the overall graph (without having neglected the blue edges which are not part of the minimum spanning tree with no red edges). Then we prove that deleting the aforementioned blue edges is equivalent to the original algorithm. In my original algorithm, I would update the red edges present in the MST to a weight of infinity, in decreasing order of their original weights. Each red edge is then mapped to the cheapest blue edge that can replace it.\\
+This is equivalent, in practice, to inserting all blue and red edges, and whenever we see a blue edge which can replace a red edge, we replace said red edge.\\
+This, further, is equivalent to ignoring all red edges, since blue edges only are not added if they conflict with a previous blue edge, not with a red edge. Hence, the minimum spanning trees we will get during our updates form a sequence of trees starting at the normal MST and ending up in this MST with only blue edges, with single edge deletion-insertions, thus, since the number of deletion-insertions are the number of red edges, we cannot possible have at an intermediate step a blue edge which is in neither endpoint, since there are not enough updates to later delete it.\\
+This reduces the complexity of all later operations to simply O(V log V)\\
+\section{Final Steps}
+Using the Dynamic MST data structure, I make O(V) queries to the original MST, each query setting the weight of the highest finite weight red edge to $\infty$. Then, for every query I get the opportunity cost - the cost of the MST after the query minus the cost of the MST before the query. I sort these, and keep summing them up until they exceed the target - original MST's cost.\\
+Since the Dynamic MST processes all queries in O(q+m log (q+m)), and both q and m are O(V), these steps take O(V log V).\\
+\section{Compilation}
+No specific flags are needed. \texttt{g++ 23b0940.cpp} suffices. Using the $-O3$ flag gives a speedup of roughly 2x, reducing the running time on my laptop from 80ms to 40ms.\\ 
+\end{document}

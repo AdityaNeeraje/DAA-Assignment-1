@@ -1,0 +1,110 @@
+\documentclass{article}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{float}
+\usepackage{graphicx}
+\usepackage[includefoot,bottom=12pt]{geometry}
+\usepackage{hyperref}
+\usepackage{subcaption}
+\usepackage{fancyhdr}
+\usepackage{bbm}
+\usepackage{tikz}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+
+\geometry{left=1.25in}
+
+\pagestyle{fancy}
+% \fancyhead{}
+% \fancyfoot{}
+
+\makeatletter
+\newcommand*{\centernot}{%
+  \mathpalette\@centernot
+}
+\def\@centernot#1#2{%
+  \mathrel{%
+    \rlap{%
+      \settowidth\dimen@{$\m@th#1{#2}$}%
+      \kern.5\dimen@
+      \settowidth\dimen@{$\m@th#1=$}%
+      \kern-.5\dimen@
+      $\m@th#1\not$%
+    }%
+    {#2}%
+  }%
+}
+\makeatother
+
+\newcommand{\independent}{\perp\mkern-9.5mu\perp}
+\newcommand{\notindependent}{\centernot{\independent}}
+
+\fancyhead[R]{Neeraje - 23B0940}
+\fancyhead[L]{\leftmark}
+
+\renewcommand{\sectionmark}[1]{\markboth{#1}{}}
+
+\title{DAA Assignment-1}
+
+\author{Aditya Neeraje}
+
+\date{\today}
+
+\begin{document}
+
+\maketitle
+\tableofcontents
+
+\pagenumbering{gobble}
+
+\newpage
+
+\pagenumbering{arabic}
+\section{Algorithm}
+\begin{algorithm}
+    \caption{Minimum number of Red Edges in a Spanning Tree with weight $\le$ k}\label{alg:cap}
+    \textbf{Given: } A connected graph $G = (V, E)$ with edge weights $w(e) \in \mathbb{N}$ for $e \in E$ and a threshold $k \in \mathbb{N}$.\\ 
+    red\_edges $\leftarrow$ {weight, index} for all red edges in E.    \\
+    sort(red\_edges) in non-decreasing order of weight.\\
+    mst $\leftarrow$ dynamicMST(G)\\
+    q $\leftarrow$ red\_edges.size()\\
+    ans[0] $\leftarrow$ mst.weight\\
+    for (ull i = 0; i < q; i++)\{\\
+     ans[i+1] $\leftarrow$ mst.update(red\_edges[i].index, $\infty$).weight\\
+    \}\\
+    costs $\leftarrow$ {ans[i]-ans[i-1] for i in range(1, q+1)}\\
+    sort(costs) in non-decreasing order.\\
+    int sum = ans[0]\\
+    if (sum $>$ k)\{\\
+        return -1\\
+    \}\\
+    answer $\leftarrow$ -1\\
+    for (int i = 0; i < q; i++)\{\\
+        sum += costs[i]\\
+        if (sum $>$ k) break\\
+        answer = i+1\\
+    \}\\
+    return q-answer\\
+\end{algorithm}
+\section{Claim 1}
+\textbf{Claim 1: }In a graph with unique edge weights, the \lq\lq opportunity cost\rq\rq\ of deleting one non-bridge red edge, given that all its higher red edges are already deleted unless they are bridge edges, is a constant for a particular graph.\\
+\textbf{Proof: }This opportunity cost is simply the difference between the weight of the MST before and after the deletion, and the MST weight is only dependent on the graph.\\
+In fact, the unique multiset of edge weights is unique after each such operation.\\
+\textbf{Claim: }Given an update to a single edge in a graph, there exists an MST which differs from the original MST in only the addition and deletion of at most one edge. This shows that the multisets differ in at most one replacement and deletion.\\
+\textbf{Proof: }If the multiset of edge weights in the new MST is the same as the multiset of edge weights in the old MST (with the weight of the modified edge updated if it was in the old MST), then the old MST itself suffices as the new MST. Else, consider a run of Kruskal's algorithm. The only edges for which the query of whether its neighbours are in the same connected components are those which join the two connected components in the original MST joined by the modified edge. The least weight edge out of these will be chosen. If it is the same as the modified edge, the MST does not change, else there is a single replacement.\\
+% \textbf{Claim 2: }It is optimal to give priority to higher weight red edges, allowing them to choose their preferred blue edge even at the cost 
+% \textbf{Claim: }In the above algorithm, it cannot be that two red edges \lq\lq conflict\rq\rq\ on a blue edge. That is, it cannot be that one red edge tries to get replaced by a blue edge that is already added by another red edge.\\
+% % As we noted in the previous claim, a dynamic MST algorithm (not necessarily the one we are using) can be viewed as mapping every red edge to a higher weight blue edge. If two red edges conflict for the same blue 
+% \textbf{Proof: }Note that for such a conflict, both red edges must have initially been present in the MST, right before the red edge of higher weight was deleted (since we never introduce red edges in our algorithm, only remove them). This means from 
+\textbf{Claim: }No blue edges are lost when going from the overall MST to the minimum spanning tree with at most k edges.\\
+\textbf{Proof: }Consider the minimum spanning tree with at most k edges. For all red edges in the graph not in this spanning tree, modify its weight to some humongous value. Then, at most one addition and one deletion takes place, and this deletion, if any, is the deletion of the near-infinite red edge. Thus, no blue edges are deleted.\\
+\textbf{Claim: }The minimum-weight MST with k red edges can be obtained from the overall MST by sequentially replacing one red with one blue and nothing else.\\
+\textbf{Proof: }For every edge in the original MST, its replacement can be viewed as another edge connecting the same two subsets of vertices separated by the edge.\\
+This automatically creates classes, and each original red edge is part of exactly one class, since two edges in the MST cannot separate the same set of vertices. Since every red edge in the original MST is the lowest weight edge in its class, it makes no sense to swap it with a higher weight red edge (even in later swaps, that red edge can only swap with another edge in the class, so we could have swapped with that class in the first place).\\
+Now, in the case of two adjacent swaps, we show that ordering the swaps such that the edge with higher weight is swapped first does not reduce our choices, and in some cases is more optimal than the other alternative.\\
+If there is no influence on the choice of the second edge by the actions of the first edge, then vice versa also holds. We can swap the higher weight edge to get its choice first, then the lower weight edge.\\
+If there is a conflict, then we can divide edges into three categories: first involves those which are conflicting and could have been chosen by one but not the other, second are those which could have been chosen by the first edge but not by the latter edge initially, but later can be chosen by the latter edge, and third are those that can be chosen by the latter edge but not the former edge. The case of no conflict is in fact an example of when the former edge chooses an edge in category 2 or the latter edge chooses an edge in category 3 regardless of the choice of the former edge. The case of conflict is when it chooses an edge in category 1. Then, if the latter edge chooses an edge in Category 3 or Category 1, if we had moven the latter edge first, this edge in Category 3 or Category 1 would have been a valid choice for the former edge if the latter edge were given a choice first and chose the same edge in Category 1. Thus, moving the higher weight edge first does not cause a loss of choices (the exact same optimal graph can be obtained again), and the cost can be reduced (cost is the sum of x least class costs).\\
+Now, by repeated swapping and compressing of a sequence of moves which are all part of the same class into only one move, we can move the class starting at the lowest weight red edge all the way to be the last choice evaluated.\\  
+Essentially, we do not return to the same class after a while, so we are done in proving that each red edge is replaced by a blue edge sequentially.
+\end{document}
